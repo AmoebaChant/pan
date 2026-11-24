@@ -95,6 +95,12 @@ inspector. Pane dividers are pointer- and keyboard-adjustable.
   workstream persists through the task backend, clears a milestone that does
   not belong to the destination, and keeps the task's content, daily intent,
   and task factory.
+- The canonical display order is one shared Hub-state list, used by every
+  browser, view, and factory manager; it is independent of daily-plan order.
+  Task backends need not store positions.
+- New workstreams follow [Workstreams](workstreams.md): the user chooses the
+  store explicitly, the path must be globally unused, and the detailed README
+  and catalog row are written in one change guarded by the catalog revision.
 - Task details are edited inline, including an optional milestone (None is
   valid), with a fixed Save / Cancel / Edit / Mark done footer. Comments are
   read from and written to the task backend.
@@ -404,35 +410,54 @@ canonical **task** or **workstream**:
   Its worker is the task's single executor and acts as both manager and the
   chief of its one crew.
 - A **workstream factory** owns ongoing execution of that workstream's
-  canonical backlog with a crew limit of one to four. Pan manages it; each
-  running task worker is the chief of one crew. While running, it requests
-  (`agentStatus=requested`) open, never-launched tasks it owns whose
-  next-action date is empty or due, by priority, up to its free crew slots.
-  It never relaunches released, stopped, or previously launched sessions.
+  canonical backlog with a crew limit of one to four. It has its own
+  **factory manager**: a dedicated, persistent agent session distinct from the
+  Pan chief, scoped to that factory. Each running task worker is the chief of
+  one crew.
 - A task factory takes precedence over its workstream's factory. A task never
   has competing executors, and at most one factory exists per assignment.
 
-Creating a workstream factory is the user's explicit authorization for that
-mechanical request policy within that workstream only. It is not approval to
-request the wider backlog, and Hub without factories still launches only
-explicit requests.
+Hub has no backlog autopilot. Deciding which backlog task is ready is a
+business decision made in Markdown: the manager follows Hub's factory-manager
+boundary, reviewed Domain instructions, and playbooks, and requests a crew
+only for a task that is ready for agent execution now. It never staffs a
+personal chore, an appointment, or work waiting on the user, another person,
+or any external input; a passed due date alone is not readiness. Requesting a
+crew never waives approvals that the Domain or playbook require.
+
+Starting a workstream factory is the user's explicit grant of that bounded
+staffing authority within that workstream only; the interface states it
+before starting. Hub enforces the mechanics on every manager request: the
+task must belong to the factory, be open and not delivered by its own task
+factory, the factory must be running, and active plus already requested crews
+must stay within the crew limit. Ordinary launch guards, playbook
+concurrency, and backend ownership still apply. The manager receives a short
+event note when the factory starts, an owned crew finishes, or the crew limit
+changes; Hub startup alone never wakes it or requests work. The manager
+conversation persists across restarts and accepts user messages like any
+agent.
 
 Task completion, agent turns, and factory lifecycle are independent. A worker
 releasing itself, a turn ending, or a task closing does not close its factory.
 
-- **Pause** stops the factory's active workers, retaining their saved sessions
-  and Agent-independent task state, and records which tasks it stopped. While
-  paused, Hub refuses to launch, message, or answer any task the factory owns,
-  so nothing silently restarts a worker. Pan may pause a factory with
+- **Pause** takes effect before any other step: Hub refuses new launches for
+  the factory's tasks immediately, waits for an in-flight dispatch pass, then
+  stops the active workers and the manager, retaining their saved sessions and
+  Agent-independent task state, and records which tasks it stopped. A worker
+  that remains active is reported as a failed pause, never as paused and
+  idle; pausing again retries. While paused, Hub refuses to launch, message,
+  or answer any task the factory owns, and dispatch skips its restorable and
+  requested tasks, so nothing silently restarts a worker. Pan may pause a factory with
   `pause_factory` and enumerate them with `list_factories`.
 - **Resume** relaunches the tasks Pause stopped from their saved sessions,
-  skipping tasks that are no longer open or are already active, then resumes
-  dispatch.
+  skipping tasks that are no longer open or are already active. Tasks that
+  fail to relaunch stay recorded for retry and are reported.
 - **Close** removes the factory. It requires a paused factory, except a task
   factory whose task is no longer open and has no active worker. Resume and
   Close remain user actions.
-- If the worker of a new task factory cannot launch, remove the factory and
-  surface the failure instead of leaving an empty factory.
+- If the worker of a new task factory cannot launch or its request is
+  refused, remove the factory and surface the failure instead of leaving an
+  empty factory.
 - A worker already running or requested without an owning factory — at
   startup or through the ordinary request flow — is adopted into a new task
   factory so the factory floor reflects every active executor.
@@ -462,8 +487,8 @@ across the complete eligible portfolio. Hub-originated request writes may
 trigger an immediate poll. A task already managed by Hub is not launched twice.
 Work status, priority, dates, dependencies, and inferred readiness do not
 filter requests. Backend ownership policy still determines eligibility.
-Paused factories block requests for the tasks they own. Running workstream
-factories add requests only under the policy in [Factories](#factories).
+Paused factories block requests for the tasks they own. Factory managers add
+requests only through the bounded policy in [Factories](#factories).
 
 An optional positive `concurrency` value in a playbook limits that playbook's
 simultaneously managed workers on the Hub host. Hub restores previously running
@@ -567,9 +592,11 @@ Browser automation drives the built application through user-visible controls
 and verifies authoritative fixture persistence after reload. At minimum it
 covers task selection and inline editing with persisted comments, keyboard
 and pointer moves between workstreams and daily-plan groups, browser history
-and deep-link reload, visible mutation errors with retry or discard, factory
-creation failure, workstream factory pause/resume/close, refusal of work for
-paused factories, and the phone layout. A failed run must preserve actionable diagnostics,
+and deep-link reload that restores unsaved edits, drafts, search, and scroll,
+visible mutation errors with retry or discard, failed messages keeping their
+draft, shared task order, workstream creation, factory creation failure,
+workstream factory pause/resume/close with a dedicated manager session,
+refusal of work for paused factories, and the phone layout. A failed run must preserve actionable diagnostics,
 including a screenshot and trace, and must never fall back to mocked handlers
 or a production service.
 
