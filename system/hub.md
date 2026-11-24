@@ -432,8 +432,9 @@ task must belong to the factory, be open and not delivered by its own task
 factory, the factory must be running, and active plus already requested crews
 must stay within the crew limit. Ordinary launch guards, playbook
 concurrency, and backend ownership still apply. The manager receives a short
-event note when the factory starts, an owned crew finishes, or the crew limit
-changes; Hub startup alone never wakes it or requests work. The manager
+event note when the factory starts or resumes, an owned crew finishes, or the
+crew limit changes; its factory context lists each owned task's assigned and
+resolved playbook and any launch block. Hub startup alone never wakes it or requests work. The manager
 conversation persists across restarts and accepts user messages like any
 agent.
 
@@ -450,11 +451,13 @@ releasing itself, a turn ending, or a task closing does not close its factory.
   requested tasks, so nothing silently restarts a worker. Pan may pause a factory with
   `pause_factory` and enumerate them with `list_factories`.
 - **Resume** relaunches the tasks Pause stopped from their saved sessions,
-  skipping tasks that are no longer open or are already active. Tasks that
-  fail to relaunch stay recorded for retry and are reported.
+  skipping tasks that are no longer open or are already active, then
+  reconnects a workstream factory's saved manager conversation and sends it a
+  resume note. Tasks or a manager that fail to reconnect stay recorded for
+  retry and are reported; the interface offers the retry.
 - **Close** removes the factory. It requires a paused factory, except a task
-  factory whose task is no longer open and has no active worker. Resume and
-  Close remain user actions.
+  factory whose task is no longer open, and is refused while any owned worker
+  or the manager is still active. Resume and Close remain user actions.
 - If the worker of a new task factory cannot launch or its request is
   refused, remove the factory and surface the failure instead of leaving an
   empty factory.
