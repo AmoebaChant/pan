@@ -393,13 +393,23 @@ pausing, or deleting a schedule does not cancel work already dispatched.
 ### Daily plans
 
 A daily plan is a date-qualified, ordered arrangement of canonical tasks into
-three groups: **Must do**, **Goals for the day**, and **If time**. Plan order
+four groups: **Must do**, **Goals for the day**, **If time**, and **Other**. Plan order
 and grouping are independent of canonical task order, priority, and
 next-action dates; placing a task in a plan never edits the task. Each entry
 records whether the user or Pan set it. Hub prunes plans older than its
 retention window. Pan may read and change plans through `get_daily_plan` and
 `set_daily_plan_task`, applying Domain policy and briefing agreements as it
 would for any other planning change.
+
+Overview also includes today's ungrouped tasks in Other: open tasks due today
+or overdue, plus tasks completed today. This read-only fallback does not seed
+or rewrite plan data. Dragging into any of the four groups persists an explicit
+assignment. Removing an explicit entry does not hide a task still in today's
+scope; it returns to Other. Triage always supplies an explicit group for every
+task remaining in today's scope, defaulting to Other when no stronger
+commitment is agreed, while preserving the user's choices and order.
+Moving into or within Other captures its fallback tasks as explicit entries
+in the visible order so placements relative to them survive reloads.
 
 ### Factories
 

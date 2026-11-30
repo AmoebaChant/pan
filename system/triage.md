@@ -27,6 +27,21 @@ context. For each task, decide:
   text or comments; and
 - whether opening or resuming its saved agent session would be useful.
 
+For every task remaining in today's scope after triage (open tasks whose
+next-action date is today or overdue, explicitly selected tasks, and tasks
+completed today), always assign an explicit date-qualified daily-plan group:
+**Must do** (`must`), **Goals for the day** (`goals`), **If time** (`if-time`),
+or **Other** (`other`). Read `get_daily_plan` with the live task inventory and
+use `set_daily_plan_task` to persist missing assignments when applying authorized
+triage. Default to Other when no stronger commitment is agreed; do not infer a
+commitment from priority or a due date. Preserve the user's existing group and
+order unless they authorize changing them. Do not copy yesterday's commitments
+forward or pull future/undated backlog tasks into today without agreement.
+Grouping does not change task dates, priority, completion, or execution
+approval. If triage is recommendation-only, include a group for every proposed
+today task and apply it once approved; report failed or unavailable plan writes
+rather than claiming the task is classified.
+
 These are explicit business decisions. Keep `nextStep` descriptive; do not
 derive a permanent owner, create a next-action state pair, encode dependencies
 or authorization as runner gates, or turn a comment into a state transition.
