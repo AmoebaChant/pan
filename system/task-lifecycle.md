@@ -32,6 +32,13 @@ to repeat the request that previously completed. Without a new operator
 message, the resumed worker waits and remains running. Prior completion
 evidence does not authorize another release request.
 
+In [Pan Hub](hub.md), each active session belongs to exactly one
+[factory](hub.md#factories). A paused factory has stopped its sessions and
+refuses requests, messages, and answers for its tasks until it is resumed;
+pausing clears Agent status like any other stop and preserves the saved session
+ID and work status. Closing a factory or finishing an agent turn never changes
+work status.
+
 Changing work status, including to Done, does not stop a running session or
 clear Agent status. A blank Agent field is not a stop request; while its
 managed process remains open, the runner restores the observed `running`

@@ -45,7 +45,9 @@ instructions for business decisions.
 - Workstream stores own their catalogs, narrative, and portfolio metadata.
 - Copilot owns resumable agent conversations.
 - Hub's local state records managed sessions, conversation display history,
-  and pending interactions. It is not another task queue.
+  pending interactions, date-qualified daily plans, and factories. It is not
+  another task queue: plans and factories reference canonical backend tasks
+  and workstreams by ID and never copy task content.
 
 Read live state before mutations and surface failures. Completing a prompt,
 closing a browser, or terminating a worker never means the task is done.
@@ -57,92 +59,58 @@ This does not change worker prompts or execution.
 
 ## Web interaction
 
-Use the Garden visual direction:
+Hub has four areas — **Overview**, **Workstreams**, **Tasks**, and
+**Factories** — in a center pane between a resizable sidebar and a resizable
+inspector. Pane dividers are pointer- and keyboard-adjustable.
 
-- Workstream status groups contain wrapping rows of workstream cards without
-  horizontal page scrolling. Cards can be reordered and moved between status
-  groups with a visible insertion gap; write the resulting state and portfolio
-  order to the owning workstream store after a live re-read.
-- Tasks show useful next steps, their next-action date at the bottom right of
-  dated cards, and prominent needs-input treatment.
-- Checking a task completes it in the selected backend immediately in the
-  local projection, keeps the fresh completion in its current portfolio view
-  with a struck-through title, and allows reopening through undo or the same
-  control. When a recurring backend reuses that task ID for its next
+- The Pan chief-of-staff conversation is always available from the sidebar.
+  Selecting Pan, a task, a workstream, or a factory agent shows it in the
+  inspector. Pan's inspector tabs are Conversation, Briefing, Activity,
+  Schedule, and Log; a task agent has Conversation, Context, and Activity.
+- Every link to a factory — from a task, workstream, agent, or card — opens
+  that factory in the center under Factories. Factory cards are not
+  whole-card click targets; only their **Open Factory** control navigates.
+- Encode the area, open factory, selection, inspector tab, filters, search,
+  and Today/All scope in shareable URLs. Validate them against live data on
+  load so stale links degrade to the area rather than a blank pane. Browser
+  Back and Forward restore those snapshots together with scroll position and
+  unsaved task edits, comments, and messages. Do not add in-app Back buttons.
+- One task is one canonical backend task, shared by the daily plan, backlog,
+  factories, and every view.
+- Completing a task applies immediately in the local projection and can be
+  reopened. When a recurring backend reuses the task ID for its next
   occurrence, replace the completed projection with the authoritative open
-  occurrence and reapply the active view predicate. A future occurrence must
-  leave Today immediately; another occurrence still due today remains visible
-  and incomplete.
-- The left pane header contains a clickable Pan character followed by Today,
-  All, Agents, and Options, in that order. Today contains open tasks
-  whose next-action date is the local date today or earlier. Workstreams remain
-  visible by default in Today and All and use the positive/green treatment when
-  that view has no matching tasks. A portfolio control lets the user show or
-  hide those empty workstreams after the active task filter is applied. Persist
-  that choice independently for each workstream-backed view across navigation,
-  reload, and Hub restart. Never show an empty **Tasks without a workstream**
-  fallback card. Avoid redundant headings and summaries.
-- Call the left content pane the **Task Area** and the right pane the **Chat
-  Area**. Today, All, and Agents select task scope; Options selects how that
-  scope is presented and which completion bands are visible. The Task Area offers
-  **Workstreams** and **Task List** presentations. Task List can group tasks by
-  workstream or by status in this order: incomplete, completed today, completed
-  earlier. Do not repeat a task's workstream on each task when its containing
-  group already identifies that workstream. Workstreams retains its
-  empty-workstream option.
-- Dismiss Options when a pointer is pressed outside it or Escape is pressed.
-  Interacting with controls inside the panel keeps it open; Escape returns
-  focus to Options.
-- Keep a search field at the top of the Task Area, above its scrolling content,
-  on desktop and phone. Apply case-insensitive, space-separated search terms
-  to task titles, descriptions, next steps, and workstream paths, titles, and
-  descriptions. Require all terms to match. A matching workstream includes its
-  tasks; a matching task retains its containing workstream. Search composes
-  with Today/All and Agents, and the applicable completion visibility and
-  empty-workstream preferences, in both presentations and both Task List
-  groupings, without mutating task or workstream state. Offer a clear control
-  and an explicit no-matches state.
-- Agents contains tasks with running/requested agents, agents waiting for
-  human input or answer delivery, and resumable stopped/interrupted sessions
-  on open tasks. Completed/rejected tasks remain in Agents while their agent
-  is active or waiting, not merely because old history exists. Show readable
-  agent state on each task. This scope is independent of task dates and
-  completion-history visibility; hide empty workstreams. Support search,
-  both presentations, and both Task List groupings without changing backend
-  status or session intent merely by navigating.
-  In the agent conversation list, keep Pan first and workers in oldest-first
-  launch order. Persist each session's first launch time across resumes and
-  restarts; routine activity and status updates never reorder it. For legacy
-  sessions, freeze the earliest retained message/activity timestamp once, or
-  the saved update time when only a session ID remains. Break timestamp ties
-  by session key; unknown launch times sort last by key until launched.
-  Draw a clear selection border only around the conversation actually open
-  in the Chat Area. Pan's character/title identity and waiting-for-input
-  treatment must remain distinct from selection.
-- In Today and All, both Task Area presentations offer independent visibility
-  for tasks completed today and tasks completed earlier. Persist presentation
-  and Task List grouping globally, and completion visibility independently per top-level
-  scope across navigation, reload, and Hub restart. Today never includes
-  completions from earlier days. All remains the complete open scope plus
-  whichever completion bands are enabled. Needs-input treatment remains inline
-  on matching tasks; completed history is available through All's completion
-  options rather than separate Needs Attention or Archive scopes.
-- The right chat pane starts at the same vertical position, with an
-  equal-height, differently colored header.
-- A draggable and keyboard-adjustable divider controls pane widths.
-- Clicking Pan selects the main conversation. Clicking a task selects its
-  worker conversation, and double-clicking a task opens its edit dialog. Tasks
-  can be reordered within a workstream or moved to another writable workstream
-  with a visible insertion gap. Do not route task-specific decisions through
-  the main Pan conversation.
-- On phone-width screens, replace the two-pane layout with one content area and
-  an iPhone-style bottom bar for Pan, Today, All, Agents, Options, and Create
-  task. Pan opens the main conversation. Today and All show the same
-  workstream portfolio with their corresponding task filter. Opening a task
-  replaces the portfolio with its worker conversation, whose top-left back
-  control returns to the current filtered portfolio. Keep the page background
-  solid through the top safe area and browser overscroll; do not fade to the
-  browser's default white surface.
+  occurrence and reapply the active view's filters.
+- Tasks and Workstreams share a toolbar: Search, then Options, then Today/All.
+  Options are remembered per area: task-list grouping by Workstream, Status, or
+  Priority; completed-task visibility; and empty-workstream visibility. Apply
+  case-insensitive, space-separated search terms to task titles, descriptions,
+  next steps, and workstream names and descriptions, requiring all terms. A
+  matching workstream includes its tasks. Dismiss Options on an outside press
+  or Escape.
+- Reorder and move task rows with an opaque pointer drag that reflows an
+  insertion gap, auto-scrolls near edges, and never selects text; also support
+  keyboard moves and Escape to cancel. Clicking a drag handle selects its row.
+  Selection must not change row geometry. A move to another writable
+  workstream persists through the task backend, clears a milestone that does
+  not belong to the destination, and keeps the task's content, daily intent,
+  and task factory.
+- The canonical display order is one shared Hub-state list, used by every
+  browser, view, and factory manager; it is independent of daily-plan order.
+  Task backends need not store positions.
+- New workstreams follow [Workstreams](workstreams.md): the user chooses the
+  store explicitly, the path must be globally unused, and the detailed README
+  and catalog row are written in one change guarded by the catalog revision.
+- Task details are edited inline, including an optional milestone (None is
+  valid), with a fixed Save / Cancel / Edit / Mark done footer. Comments are
+  read from and written to the task backend.
+- Show capabilities the backend does not provide (for example agent context
+  usage) as unavailable rather than simulating them. Placeholder controls
+  must not imply an operation they do not perform.
+- Suppress pull-to-refresh while preserving ordinary touch scrolling. On
+  phone-width screens the inspector opens as a full-screen panel above the
+  area navigation, and the page background stays solid through the top safe
+  area and browser overscroll.
 - Show questions inline with suggested answers, any provided default, and a
   freeform alternative. The user must explicitly submit their answer. Waiting
   for that answer has no user-response deadline; bridge questions must not keep
@@ -364,8 +332,9 @@ non-Inbox project name exactly matches the selected workstream title, Hub may
 preselect it, but the destination remains explicit and editable before
 creation. Ambiguous or unmatched destinations require user selection.
 
-Main Pan also receives the normal local operational tool surface and explicit
-Hub session inspection, stop, and message operations. It may diagnose logs,
+Main Pan also receives the normal local operational tool surface, explicit
+Hub session inspection, stop, and message operations, and the daily-plan and
+factory tools described in [Daily plans and factories](#daily-plans-and-factories). It may diagnose logs,
 processes, builds, and saved conversations and perform bounded Hub recovery.
 This operational authority does not make main Pan the implementer of a worker's
 assigned task.
@@ -419,6 +388,96 @@ and the Schedule tab. A restart during an unconfirmed run records it as failed
 rather than silently replaying potentially delivered instructions. Editing,
 pausing, or deleting a schedule does not cancel work already dispatched.
 
+## Daily plans and factories
+
+### Daily plans
+
+A daily plan is a date-qualified, ordered arrangement of canonical tasks into
+four groups: **Must do**, **Goals for the day**, **If time**, and **Other**. Plan order
+and grouping are independent of canonical task order, priority, and
+next-action dates; placing a task in a plan never edits the task. Each entry
+records whether the user or Pan set it. Hub prunes plans older than its
+retention window. Pan may read and change plans through `get_daily_plan` and
+`set_daily_plan_task`, applying Domain policy and briefing agreements as it
+would for any other planning change.
+
+Overview also includes today's ungrouped tasks in Other: open tasks due today
+or overdue, plus tasks completed today. This read-only fallback does not seed
+or rewrite plan data. Dragging into any of the four groups persists an explicit
+assignment. Removing an explicit entry does not hide a task still in today's
+scope; it returns to Other. Triage always supplies an explicit group for every
+task remaining in today's scope, defaulting to Other when no stronger
+commitment is agreed, while preserving the user's choices and order.
+Moving into or within Other captures its fallback tasks as explicit entries
+in the visible order so placements relative to them survive reloads.
+
+### Factories
+
+A factory is an explicit, user-created assignment of execution to exactly one
+canonical **task** or **workstream**:
+
+- A **task factory** delivers that single task. It has no backlog of its own.
+  Its worker is the task's single executor and acts as both manager and the
+  chief of its one crew.
+- A **workstream factory** owns ongoing execution of that workstream's
+  canonical backlog with a crew limit of one to four. It has its own
+  **factory manager**: a dedicated, persistent agent session distinct from the
+  Pan chief, scoped to that factory. Each running task worker is the chief of
+  one crew.
+- A task factory takes precedence over its workstream's factory. A task never
+  has competing executors, and at most one factory exists per assignment.
+
+Hub has no backlog autopilot. Deciding which backlog task is ready is a
+business decision made in Markdown: the manager follows Hub's factory-manager
+boundary, reviewed Domain instructions, and playbooks, and requests a crew
+only for a task that is ready for agent execution now. It never staffs a
+personal chore, an appointment, or work waiting on the user, another person,
+or any external input; a passed due date alone is not readiness. Requesting a
+crew never waives approvals that the Domain or playbook require.
+
+Starting a workstream factory is the user's explicit grant of that bounded
+staffing authority within that workstream only; the interface states it
+before starting. Hub enforces the mechanics on every manager request: the
+task must belong to the factory, be open and not delivered by its own task
+factory, the factory must be running, and active plus already requested crews
+must stay within the crew limit. Ordinary launch guards, playbook
+concurrency, and backend ownership still apply. The manager receives a short
+event note when the factory starts or resumes, an owned crew finishes, or the
+crew limit changes; its factory context lists each owned task's assigned and
+resolved playbook and any launch block. Hub startup alone never wakes it or requests work. The manager
+conversation persists across restarts and accepts user messages like any
+agent.
+
+Task completion, agent turns, and factory lifecycle are independent. A worker
+releasing itself, a turn ending, or a task closing does not close its factory.
+
+- **Pause** takes effect before any other step: Hub refuses new launches for
+  the factory's tasks immediately, waits for an in-flight dispatch pass, then
+  stops the active workers and the manager, retaining their saved sessions and
+  Agent-independent task state, and records which tasks it stopped. A worker
+  that remains active is reported as a failed pause, never as paused and
+  idle; pausing again retries. While paused, Hub refuses to launch, message,
+  or answer any task the factory owns, and dispatch skips its restorable and
+  requested tasks, so nothing silently restarts a worker. Pan may pause a factory with
+  `pause_factory` and enumerate them with `list_factories`.
+- **Resume** relaunches the tasks Pause stopped from their saved sessions,
+  skipping tasks that are no longer open or are already active, then
+  reconnects a workstream factory's saved manager conversation and sends it a
+  resume note. Tasks or a manager that fail to reconnect stay recorded for
+  retry and are reported; the interface offers the retry.
+- **Close** removes the factory. It requires a paused factory, except a task
+  factory whose task is no longer open, and is refused while any owned worker
+  or the manager is still active. Resume and Close remain user actions.
+- If the worker of a new task factory cannot launch or its request is
+  refused, remove the factory and surface the failure instead of leaving an
+  empty factory.
+- A worker already running or requested without an owning factory — at
+  startup or through the ordinary request flow — is adopted into a new task
+  factory so the factory floor reflects every active executor.
+
+Record factory creation, pause, resume, close, adoption, requests, and plan
+changes in Log.
+
 ## Playbooks and dispatch
 
 Use the existing [playbook](playbooks.md) loader and assignment semantics.
@@ -441,6 +500,8 @@ across the complete eligible portfolio. Hub-originated request writes may
 trigger an immediate poll. A task already managed by Hub is not launched twice.
 Work status, priority, dates, dependencies, and inferred readiness do not
 filter requests. Backend ownership policy still determines eligibility.
+Paused factories block requests for the tasks they own. Factory managers add
+requests only through the bounded policy in [Factories](#factories).
 
 An optional positive `concurrency` value in a playbook limits that playbook's
 simultaneously managed workers on the Hub host. Hub restores previously running
@@ -542,9 +603,13 @@ identity matches the generated process record.
 
 Browser automation drives the built application through user-visible controls
 and verifies authoritative fixture persistence after reload. At minimum it
-covers task selection, moving a task between writable workstreams and back,
-Today and Not Today actions, menu appearance and dismissal, task editing, and
-visible mutation errors. A failed run must preserve actionable diagnostics,
+covers task selection and inline editing with persisted comments, keyboard
+and pointer moves between workstreams and daily-plan groups, browser history
+and deep-link reload that restores unsaved edits, drafts, search, and scroll,
+visible mutation errors with retry or discard, failed messages keeping their
+draft, shared task order, workstream creation, factory creation failure,
+workstream factory pause/resume/close with a dedicated manager session,
+refusal of work for paused factories, and the phone layout. A failed run must preserve actionable diagnostics,
 including a screenshot and trace, and must never fall back to mocked handlers
 or a production service.
 
