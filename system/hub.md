@@ -138,8 +138,11 @@ inspector. Pane dividers are pointer- and keyboard-adjustable.
   confirm an IME composition must not submit. Validate long-transcript typing
   and concurrent streaming in mobile browser acceptance, recording measured
   latency and any emulation or physical-device limitations.
-- Preserve authored line breaks when rendering conversation Markdown. Present
-  streamed internal reasoning as subdued "Thinking" content that is visually
+- Preserve authored line breaks when rendering conversation Markdown. Wrap
+  long unbroken text such as paths within its message, card, or activity entry
+  while ordinary prose still wraps between words; the chat pane never scrolls
+  horizontally. Present streamed internal reasoning as subdued "Thinking"
+  content that is visually
   distinct from the agent's response. Allow images pasted from the clipboard
   to be previewed, removed, and submitted as native ACP image content only when
   the connected agent advertises image prompt support; enforce bounded payload
