@@ -138,7 +138,9 @@ inspector. Pane dividers are pointer- and keyboard-adjustable.
   confirm an IME composition must not submit. Validate long-transcript typing
   and concurrent streaming in mobile browser acceptance, recording measured
   latency and any emulation or physical-device limitations.
-- Preserve authored line breaks when rendering conversation Markdown. Wrap
+- Preserve authored line breaks when rendering conversation Markdown. Render
+  question prompts with the same Markdown renderer and link rules as messages,
+  with links visibly distinguishable from surrounding text. Wrap
   long unbroken text such as paths within its message, card, or activity entry
   while ordinary prose still wraps between words; the chat pane never scrolls
   horizontally. Present streamed internal reasoning as subdued "Thinking"
