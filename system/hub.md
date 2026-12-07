@@ -165,10 +165,24 @@ inspector. Pane dividers are pointer- and keyboard-adjustable.
 Operational attention is separate from task work status. A pending question
 does not change priority, work status, planned date, or task ownership.
 
+All roles retain the configured runtime's normal shell, filesystem, skills, and
+authenticated MCP capabilities. Role scope is not a tool allowlist: an
+investigator or reviewer may need commands and authenticated services to gather
+evidence. With Agency configured, launch through Agency's normal configuration
+resolution rather than copying temporary plugins or credentials. Hub adds its
+role-scoped coordination tools without inventing additional approval requirements.
+This includes native helpers, task-local schedules, and background monitoring.
+Monitoring must progress independently without blocking human messages; an
+integration or visibility gap is not a reason to suppress a normal capability.
+Capability failures describe the session that reported them, not a permanent
+role restriction. After a runtime change, verify an old limitation in a fresh
+specialist before proposing a delegation exception. That verification does not
+authorize replaying the failed operation.
+
 ### Local worker terminal companion
 
-An existing worker chat may offer a **CLI** button beside its process controls.
-This explicitly opens a text companion to the same Hub-managed conversation,
+Do not expose a **CLI** button in worker chat on any platform while the terminal
+companion is macOS-only. The retained prototype connects to the same Hub-managed conversation,
 not another native Copilot process loading its session. Hub remains the single
 ACP host and owns the ordered delivery outbox, history, questions and permission
 gates. Both interfaces receive live conversation/tool updates and saved history
@@ -177,10 +191,10 @@ submission; show delivery errors and require explicit retry. The first saved
 answer wins; reject conflicting submissions from another view.
 
 The initial prototype supports macOS Terminal launched only by an explicit
-click through the exact local loopback browser origin. Reject unsupported
+request through the exact local loopback browser origin. Reject unsupported
 platforms, LAN/remote-browser launches and desktop failures visibly. Confirm
 the companion actually connected before reporting success, coalesce repeated
-clicks, safely quote launch arguments, and keep connection/outbox files private
+requests, safely quote launch arguments, and keep connection/outbox files private
 without exposing backend or ACP credentials or adding network listeners.
 
 Closing a companion only detaches that display/input client. It never stops or
@@ -373,6 +387,7 @@ conversation or requests through the existing structured Daily Briefing flow.
 Expose schedule enumeration, creation, editing, pause/resume, and deletion to
 the chief, and a Schedule tab in the chief conversation. Workers do not receive
 this portfolio scheduling authority.
+That boundary does not prohibit task-local timers or PR/build monitoring.
 
 A schedule specifies exactly one future one-off date/time or recurring cron
 expression and an explicit timezone. Interpret offset-free one-off times in
@@ -422,13 +437,11 @@ A factory is an explicit, user-created assignment of execution to exactly one
 canonical **task** or **workstream**:
 
 - A **task factory** delivers that single task. It has no backlog of its own.
-  Its worker is the task's single executor and acts as both manager and the
-  chief of its one crew.
+  Its topmost agent is the task's **crew chief**; there is no factory manager.
 - A **workstream factory** owns ongoing execution of that workstream's
   canonical backlog with a crew limit of one to four. It has its own
   **factory manager**: a dedicated, persistent agent session distinct from the
-  Pan chief, scoped to that factory. Each running task worker is the chief of
-  one crew.
+  Pan chief, scoped to that factory. Each task has one crew chief.
 - A task factory takes precedence over its workstream's factory. A task never
   has competing executors, and at most one factory exists per assignment.
 
@@ -440,8 +453,12 @@ personal chore, an appointment, or work waiting on the user, another person,
 or any external input; a passed due date alone is not readiness. Requesting a
 crew never waives approvals that the Domain or playbook require.
 
-Starting a workstream factory is the user's explicit grant of that bounded
-staffing authority within that workstream only; the interface states it
+Starting a workstream factory is the user's explicit grant of bounded triage,
+prioritization, canonical ordering, and staffing authority over its own open
+backlog only. Managers can update priority and current next step, and reorder
+owned tasks without moving unrelated task slots in the shared order. They do
+not create tasks, move them across workstreams, or do portfolio triage or task
+implementation. Re-read live scope before writes and verify the result. The interface states the grant
 before starting. Hub enforces the mechanics on every manager request: the
 task must belong to the factory, be open and not delivered by its own task
 factory, the factory must be running, and active plus already requested crews
@@ -452,6 +469,46 @@ crew limit changes; its factory context lists each owned task's assigned and
 resolved playbook and any launch block. Hub startup alone never wakes it or requests work. The manager
 conversation persists across restarts and accepts user messages like any
 agent.
+
+In chat mode only, a crew chief can request, inspect, message, and stop
+**implementor**, **investigator**, and **reviewer** assignments as needed.
+These are Hub-owned ACP conversations, not native Copilot subagents. Each
+inherits its original crew's task, factory, reviewed playbook, and workspace
+guidance and is independently selectable in the agent map for conversation,
+structured questions, and activity. Specialists do not delegate or own task
+status, canonical comments, delivery, or release. A specialist submits an
+explicit result to its crew chief's conversation, then stops; a turn ending
+does not complete either the assignment or canonical task. The crew chief
+incorporates the result and remains accountable for validation, approvals,
+durable task state, and release.
+
+The reviewed Domain's `pan.md` owns model choices in exactly one
+`## Agent models` section containing a JSON code block. It maps all six role
+IDs (`pan`, `factory-manager`, `crew-chief`, `implementor`, `investigator`,
+`reviewer`) to exact runtime model IDs. Hub must not offer model controls,
+persist model overrides, or supply fallback selections. Missing or invalid
+choices prevent launch. Domain choices apply at next launch or reconnect;
+connected agents keep the model confirmed by ACP. Do not prompt if ACP cannot
+confirm the exact selection. Native terminal crews receive the Domain's crew
+chief model on launch; their terminal workflow is unchanged and Hub-managed
+specialists are chat-only.
+
+Factory work status is an owner-authored report, separate from execution
+lifecycle and agent activity. Persist one atomic `report` per factory with
+`status` (`working`, `blocked`, `waiting`, or `idle`), short plain-English
+`text`, and server-assigned `updatedAt`. Only the active workstream manager or
+the chief leading a task factory may call `report_factory_status`; workstream
+crews, specialists, and portfolio Pan cannot overwrite it. Reporting never
+pauses a factory, changes tasks, or starts work.
+
+The lead reports after assessing live work, on meaningful changes, and before
+ending a turn or asking for a decision. A fully blocked backlog needs `blocked`
+and its reason. Mixed progress remains `working` with a summary such as
+"Working on 2 tasks, 1 is blocked". Use `waiting` for normal external progress
+and `idle` for no remaining work. Cards and factory details show this report,
+not the last command, tool output, or an inferred task-count summary. Before a
+first report, show an explicit unreported state. Keep operational warnings and
+questions separate, and keep interactive controls stationary as reports change.
 
 Task completion, agent turns, and factory lifecycle are independent. A worker
 releasing itself, a turn ending, or a task closing does not close its factory.
@@ -465,6 +522,9 @@ releasing itself, a turn ending, or a task closing does not close its factory.
   or answer any task the factory owns, and dispatch skips its restorable and
   requested tasks, so nothing silently restarts a worker. Pan may pause a factory with
   `pause_factory` and enumerate them with `list_factories`.
+  Stopping or breaking a crew chief stops its specialist processes. A specialist
+  retains its assignment and history but never starts on Hub restart or factory
+  resume alone; resume it explicitly in its original active crew after recovery.
 - **Resume** relaunches the tasks Pause stopped from their saved sessions,
   skipping tasks that are no longer open or are already active, then
   reconnects a workstream factory's saved manager conversation and sends it a
@@ -527,8 +587,10 @@ need separate authorization.
 
 Retain the existing `worker-release.json` convention for the first release.
 The worker persists and verifies its final task outcome, then creates the
-empty release file as its final action. Hub observes the file and closes only
-that managed worker process. No custom completion protocol is necessary.
+empty release file as its final action. Hub refuses release while an unfinished
+specialist remains live, and waits for specialist processes to stop before
+closing the crew. Specialist completion does not create that file or modify
+the task's outcome or Agent status.
 
 A resumed Done or rejected task remains active while waiting for the operator's
 first new message. The fact that its saved conversation and work status record
