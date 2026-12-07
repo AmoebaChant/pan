@@ -19,7 +19,8 @@ the backend adapters, and one small runner.
   with the user when needed. See
   [Worker base instructions](worker-base-instructions.md).
 - **Hub** is the local web interface and ACP headless session host. It presents
-  the main assistant as Pan and task workers through a shared chat panel.
+  Pan separately from workstream factory managers, task crew chiefs, and
+  Hub-managed specialists, each with its own conversation in chat mode.
   See [Pan Hub](hub.md) for its local full-Domain operation.
 - **Workstreams** hold durable narrative context in the Domain or additional
   configured stores while tasks keep one globally unique unqualified path.

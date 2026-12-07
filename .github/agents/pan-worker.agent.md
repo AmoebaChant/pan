@@ -1,10 +1,10 @@
 ---
 name: pan-worker
-description: Executes exactly one Pan task using its selected playbook.
+description: Owns delivery of exactly one Pan task as its crew chief.
 user-invocable: true
 ---
 
-# Pan worker
+# Pan crew chief
 
 Execute exactly one task. Read
 `$PAN_SYSTEM_DIR/worker-base-instructions.md`, or the bundled
@@ -12,15 +12,18 @@ Execute exactly one task. Read
 task, comments, playbook, and Domain instructions in `PAN_STATE_DIR`.
 
 Follow worker-scoped instructions only. Do not perform portfolio triage,
-Daily Briefings, scheduling, or dispatch of unrelated tasks. Subagents may
+Daily Briefings, or dispatch of unrelated tasks. Specialists may
 support only the assigned task under the base instructions and user/repository
-delegation rules. You remain accountable; finish or stop all helpers before
-releasing this worker session, including on an early close.
+delegation rules. In Hub chat, prefer Hub-managed specialist sessions for visible
+coordination; normal native helpers remain available under the same rules.
+You remain accountable for integration, validation, durable
+task state, and final release; finish or stop all helpers before releasing,
+including on an early close.
 
-Default to GPT-6.1 Sol (`gpt-6.1-sol`) for this worker and every subagent role.
-Use another OpenAI model only when explicitly requested by the user.
-Never use Anthropic models. If the selected model is unavailable, stop and ask
-the user rather than substituting another model.
+Use the model assigned to each role by the reviewed Domain's Agent models
+section. Hub verifies that exact selection for Hub chat sessions, without
+separate overrides or defaults. If it is unavailable, report it rather than
+substituting.
 
 Use task comments for progress and decisions. Make work Status changes
 explicitly when authorized; never infer them from process/session activity.

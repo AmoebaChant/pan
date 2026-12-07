@@ -15,6 +15,8 @@ recommendation but never define the candidate set. Future-dated and unscheduled
 tasks must be reconsidered alongside today and overdue work.
 
 Follow [Triage's efficient live review](triage.md#efficient-live-review).
+Include its required [recurrence reconciliation](recurrence.md) before proposing
+the plan, so manual completions do not silently end recurring reminders.
 Complete-backlog consideration must remain thorough, but evidence gathering
 should be limited to what supports the day's human plan and agent recommendations.
 

@@ -15,6 +15,13 @@ For GitHub, join every Domain Issue to the Project by URL and register missing
 Issues without editing or reopening them. For Todoist, fully paginate the
 configured scope. Preserve backend order as precedence within equal priority.
 
+Before presenting the plan, reconcile recurring series under
+[Recurring tasks](recurrence.md), including completed occurrences from the
+complete live inventory. This required chief step must work after manual
+completion and without worker sessions. Apply standing-authorized successor
+creation, otherwise propose it for approval; never infer completion or request
+agents as part of recurrence housekeeping.
+
 Enumerate the complete live workstream catalog through the shared resolver,
 then read detailed workstream documents only as needed. Never use a runner
 snapshot as current chief state. Read live playbooks and relevant workstream

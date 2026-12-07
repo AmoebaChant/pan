@@ -24,7 +24,7 @@ test('packaged chief, worker, and compatibility roles use the simple model', asy
   assert.match(chief, /Work Status and Agent status are independent/);
   assert.match(chief, /including for Done or rejected tasks/);
   assert.match(worker, /exactly one task/i);
-  assert.match(worker, /Subagents may\s+support only the assigned task/);
+  assert.match(worker, /crew chief/i);
   assert.match(alias, /exactly as `pan-chief`/);
 });
 
@@ -35,18 +35,18 @@ test('worker delegation stays task-scoped and follows the model policy', async (
   ]);
 
   for (const text of surfaces) {
-    assert.match(text, /Subagents may\s+support only the assigned task/);
+    assert.match(text, /Hub-managed\s+specialist/);
     assert.match(text, /delegation rules/);
-    assert.match(text, /remain accountable/);
-    assert.match(text, /[Ff]inish or stop all helpers before\s+releasing this worker session/);
-    assert.match(text, /including on an early close/);
-    assert.match(text, /Default to GPT-6\.1 Sol \(`gpt-6\.1-sol`\)/);
-    assert.match(text, /Use another OpenAI model only when explicitly requested by the user/);
-    assert.match(text, /Never use Anthropic models/);
-    assert.match(text, /selected model is unavailable, stop and ask\s+the user/);
-    assert.doesNotMatch(text, /Do not spawn subagents/i);
+    assert.match(text, /finish or stop all helpers before releasing/);
+    assert.match(text, /including on an\s+early close/);
+    assert.match(text, /reviewed Domain's Agent models/);
+    assert.match(text, /unavailable,\s+report\s+it rather than\s+substituting/);
+    assert.match(text, /[Nn]ative helpers[\s\S]*remain available/);
+    assert.doesNotMatch(text, /Daily Briefings, scheduling|use only Hub-managed|not\s+native subagents/i);
   }
-  assert.match(surfaces[1], /Do not permit nested delegation unless explicitly authorized by the\s+user/);
+  assert.match(surfaces[1], /task-local schedules and background monitoring/);
+  assert.match(surfaces[1], /[Dd]o not permit nested\s+delegation unless explicitly authorized by the user/);
+  assert.match(surfaces[1], /specialist cannot\s+complete the canonical task/);
 });
 
 test('chief intake and triage load the input contract, not worker instructions', async () => {
