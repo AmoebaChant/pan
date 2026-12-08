@@ -482,6 +482,17 @@ does not complete either the assignment or canonical task. The crew chief
 incorporates the result and remains accountable for validation, approvals,
 durable task state, and release.
 
+Keep assignment outcomes, runtime activity, and message delivery independent.
+A submitted specialist result completes the work it covers; queued or failed
+follow-ups do not revoke that outcome or prove additional instructions were
+handled. Retain pending instructions and expose failed delivery separately as
+**Message needs review**, with navigation to the saved conversation and its
+receipt/retry controls. Never silently acknowledge, replay, or discard them.
+Starting a later authorized assignment does not erase the earlier handoff.
+An idle chief remains idle even when a specialist has a blocker; show current
+work blockers on the affected assignment and factory, not as the chief's own
+activity. Genuine questions and work blockers retain their attention signals.
+
 The reviewed Domain's `pan.md` owns model choices in exactly one
 `## Agent models` section containing a JSON code block. It maps all six role
 IDs (`pan`, `factory-manager`, `crew-chief`, `implementor`, `investigator`,
