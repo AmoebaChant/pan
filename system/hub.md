@@ -517,9 +517,13 @@ ending a turn or asking for a decision. A fully blocked backlog needs `blocked`
 and its reason. Mixed progress remains `working` with a summary such as
 "Working on 2 tasks, 1 is blocked". Use `waiting` for normal external progress
 and `idle` for no remaining work. Cards and factory details show this report,
-not the last command, tool output, or an inferred task-count summary. Before a
-first report, show an explicit unreported state. Keep operational warnings and
-questions separate, and keep interactive controls stationary as reports change.
+not the last command, tool output, or an inferred task-count summary. A task
+factory shows Done when its task's authoritative work Status is `done`,
+overriding any stale report; open and rejected tasks keep the reported state,
+workstream factories never show Done, and Running/Paused lifecycle stays
+separate. Before a first report, show an explicit unreported state. Keep
+operational warnings and questions separate, and keep interactive controls
+stationary as reports change.
 
 Task completion, agent turns, and factory lifecycle are independent. A worker
 releasing itself, a turn ending, or a task closing does not close its factory.
