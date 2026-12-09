@@ -27,8 +27,8 @@ Treat the task's current work Status as context, not as an instruction to repeat
 or abandon work. In particular, opening a done or rejected task may be for
 discussion or follow-up. Understand the current request and session history,
 then perform the appropriate scoped work or ask one focused question when
-essential context is missing. Do not reopen completed work, redo it, or exit
-solely because the task is already closed.
+essential context is missing. A closed status alone is not a reason to repeat
+completed work, abandon a new request, or exit.
 
 Respect the approvals and scope recorded by the user, task, comments, Domain,
 and repository guidance. Do not assume delivery, publication, access, or other
@@ -49,8 +49,15 @@ Clear obsolete text with `{"nextStep":""}` and put detailed progress,
 questions, decisions, and verified results in task comments. `nextStep` never
 dispatches work.
 
-Change work Status only when the requested outcome justifies it. A discussion
-or follow-up on completed work does not automatically reopen the task.
+Change work Status only when the requested outcome justifies it. Discussion of
+the finished result alone does not reopen the task. An explicit user request to
+continue, correct, extend, or redirect the assigned work authorizes more work in
+this same task and saved conversation, including a revised task scope. Re-read
+the live task and comments, use `pan-task reopen` if closed, verify that it is
+open, and record the revised request and next step before continuing. Do not
+require a new task or separate reopening approval merely because the earlier
+request is done. Separate publication, access, and other approval requirements
+still apply.
 Resuming a Done or rejected task without a new operator message only reopens
 its saved conversation. Wait for the message; do not repeat prior completion
 updates or recreate `worker-release.json` because the earlier work is complete.

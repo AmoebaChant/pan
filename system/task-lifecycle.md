@@ -32,6 +32,15 @@ to repeat the request that previously completed. Without a new operator
 message, the resumed worker waits and remains running. Prior completion
 evidence does not authorize another release request.
 
+An explicit user request to continue, correct, extend, or redirect the assigned
+work authorizes the worker to reopen a Done or rejected task in its existing
+conversation. The worker re-reads live task state and comments, uses `pan-task
+reopen`, verifies the open status, records the revised request and next step,
+and continues. No new task or separate reopening approval is required just
+because the earlier request was completed. The follow-up can revise task scope;
+separate publication, access, and other approval requirements still apply.
+Discussion of the finished result alone leaves work status unchanged.
+
 In [Pan Hub](hub.md), each active session belongs to exactly one
 [factory](hub.md#factories). A paused factory has stopped its sessions and
 refuses requests, messages, and answers for its tasks until it is resumed;

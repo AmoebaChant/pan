@@ -380,6 +380,16 @@ and ready for discussion; the worker must not replay its prior
 completion updates or recreate `worker-release.json`. The explicit resume
 action itself is not completion of a new request.
 
+An explicit user request for more work in that conversation can continue,
+correct, extend, or redirect the assigned task. The worker re-reads live state,
+reopens the task through `pan-task reopen`, verifies it is open, and records the
+revised request and next step before continuing in the same saved conversation.
+No new task or separate reopening approval is required merely because the prior
+request was completed. The follow-up can revise task scope; separate publication,
+access, and other approval requirements still apply. Ordinary discussion alone
+leaves the completed status unchanged. Hub does not infer a work-status change
+from arbitrary messages or reconnects.
+
 ## Persistent chief schedules
 
 Hub may persist explicitly configured schedules for messages to the same chief
