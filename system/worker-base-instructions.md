@@ -49,6 +49,16 @@ without a new operator message, remain open and wait for that message. Do not
 repeat the prior completion updates or recreate `worker-release.json` merely
 because the saved conversation ended with completed work.
 
+An explicit user request to continue, correct, extend, or redirect the assigned
+work authorizes you to resume it in this same task and saved conversation,
+including when it is Done or rejected. Do not require a new task or separate
+reopening approval just because the earlier request was completed. Re-read the
+live task and comments, use `pan-task reopen` if its work status is closed, and
+verify that it is open before continuing. Record the revised request and next
+step. The user's follow-up can revise the task's scope; separate publication,
+access, and other approval requirements still apply. Discussion of the finished
+result alone does not reopen the task.
+
 Record progress, questions, decisions, links, and evidence as ordinary task
 comments:
 
